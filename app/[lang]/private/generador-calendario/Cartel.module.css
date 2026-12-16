@@ -1,0 +1,207 @@
+.cartel {
+  box-sizing: border-box;
+  width: 1600px;
+  min-height: 960px;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 0 24px;
+  background-color: #f2e2c3;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: #1e1a1b;
+  font-size: 21px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cartel *,
+.cartel *::before,
+.cartel *::after {
+  box-sizing: border-box;
+}
+
+.cartel p,
+.cartel ul {
+  margin: 0;
+  padding: 0;
+}
+
+.titulo {
+  align-self: center;
+  width: 1284px;
+  height: 103px;
+  border-radius: 52px;
+  background: #204267;
+  color: #f7f1e4;
+  font-size: 54px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.columnas {
+  flex: 1;
+  display: flex;
+  margin-top: 43px;
+}
+
+/* Columna izquierda: oración */
+
+.izquierda {
+  flex: none;
+  width: 748px;
+  padding-left: 85px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.cabeceraAlabanza {
+  gap: 12px;
+}
+
+.cabecera img {
+  flex: none;
+  display: block;
+}
+
+.cabeceraTitulo {
+  font-weight: 700;
+}
+
+.cabeceraDetalle {
+  font-weight: 400;
+}
+
+.listaOracion {
+  list-style: none;
+  margin-top: 30px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.filaOracion {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.iconoFecha {
+  flex: none;
+  display: block;
+  width: 68px;
+  height: 73px;
+}
+
+.logoHueco {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.logo {
+  display: block;
+  width: 118px;
+  height: 157px;
+}
+
+/* Separador central */
+
+.separador {
+  flex: none;
+  width: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.linea {
+  flex: 1;
+  width: 3px;
+  min-height: 20px;
+  background: #221e1e;
+}
+
+.centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.estrellaGrande {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+
+.estrellaPequena {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #221e1e;
+}
+
+/* Columna derecha: alabanza */
+
+.derecha {
+  flex: 1;
+  min-width: 0;
+  padding-right: 60px;
+}
+
+.listaAlabanza {
+  list-style: none;
+  margin-top: 28px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.filaAlabanza {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.textoAlabanza {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+.textoAlabanza b {
+  font-weight: 700;
+}
+
+.pasaje {
+  font-size: 20px;
+  font-style: italic;
+  color: #3c3330;
+}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { COLOR, Desplegable, FinDePartida, Nombres, PausaYDeshacer, type PropsMando, QuienEmpieza, Selector, botonBase, botonMenor } from '../comun/estilos';
-import { type Configuracion, type Estado, type Orden, RONDAS, ganador, total } from './juego';
+import { type Configuracion, type Estado, type Orden, ganador, rondaDe, total } from './juego';
 import { TARJETAS } from './tarjetas';
 
 const Preparar = ({ e, ordenar }: { e: Estado; ordenar: (o: Orden) => void }) => {
@@ -8,6 +8,7 @@ const Preparar = ({ e, ordenar }: { e: Estado; ordenar: (o: Orden) => void }) =>
     nombres: e.equipos.map((q, i) => (q.nombre === `Equipo ${i + 1}` ? '' : q.nombre)) as [string, string],
     duracion: e.duracion,
     cuantas: e.cuantas,
+    rondas: e.rondas,
     primero: e.turno,
   }));
   const cambiar = (parche: Partial<Configuracion>) => {
@@ -19,13 +20,14 @@ const Preparar = ({ e, ordenar }: { e: Estado; ordenar: (o: Orden) => void }) =>
     <div className="grid gap-5">
       <Nombres etiqueta="Equipo" valores={config.nombres} cambiar={nombres => cambiar({ nombres })} />
       <Selector etiqueta="Tiempo por turno" valor={config.duracion} opciones={[30, 45, 60, 90].map(d => [d, `${d} segundos`])} cambiar={duracion => cambiar({ duracion })} />
+      <Selector etiqueta="Rondas" valor={config.rondas} opciones={[[1, 'Una: describir'], [2, 'Dos: describir y mímica'], [3, 'Tres: describir, una sola palabra y mímica']]} cambiar={n => cambiar({ rondas: n === 1 ? 1 : n === 2 ? 2 : 3 })} />
       <Selector etiqueta="Tarjetas" valor={config.cuantas} opciones={[[10, '10 (partida corta)'], [15, '15'], [20, '20'], [30, '30 (partida larga)']]} cambiar={cuantas => cambiar({ cuantas })} />
       <QuienEmpieza nombres={[config.nombres[0].trim() || 'Equipo 1', config.nombres[1].trim() || 'Equipo 2']} primero={config.primero} cambiar={primero => cambiar({ primero })} />
       <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#0a1030]`}>Empezar partida</button>
       <Desplegable titulo={`Repasar las ${TARJETAS.length} tarjetas`}>
         <p className="text-sm text-[#c5ceff]">En cada partida salen unas cuantas al azar, sin repetir las ya jugadas mientras queden nuevas.</p>
-        <ul className="grid gap-2">
-          {TARJETAS.map(t => <li key={t.texto} className="leading-snug">{t.texto}{t.cita && <span className="text-sm text-[#c5ceff]"> ({t.cita})</span>}</li>)}
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-1 leading-snug">
+          {TARJETAS.map(t => <li key={t.texto}>{t.texto}</li>)}
         </ul>
       </Desplegable>
     </div>
@@ -53,7 +55,7 @@ export default function MandoFrente({ e, ordenar, deshacer, enviando, puedeDesha
 
       {e.fase !== 'fin' && (
         <div className="flex items-baseline justify-between gap-3">
-          <p className="font-bold">Ronda {e.ronda + 1}: {RONDAS[e.ronda].nombre}</p>
+          <p className="font-bold">{e.rondas > 1 && `Ronda ${e.ronda + 1}: `}{rondaDe(e).nombre}</p>
           <p className="shrink-0 text-[#c5ceff]">Quedan {e.monton.length}</p>
         </div>
       )}
@@ -62,7 +64,7 @@ export default function MandoFrente({ e, ordenar, deshacer, enviando, puedeDesha
         <>
           <div className="rounded-2xl bg-white p-5 text-[#0a1030]">
             {e.cierre && <p className="font-bold text-[#2a48c8]">{e.equipos[e.cierre.equipo].nombre}: {e.acertadas.length} en este turno</p>}
-            <p className="mt-1 text-xl font-semibold leading-snug">{RONDAS[e.ronda].regla}</p>
+            <p className="mt-1 text-xl font-semibold leading-snug">{rondaDe(e).regla}</p>
             <p className="mt-3 leading-snug">Quien adivina se pone de espaldas a la pantalla. Cuando esté listo, da comienzo al turno.</p>
           </div>
           <button disabled={enviando} onClick={() => ordenar({ tipo: 'turno' })} className={`${botonBase} py-8 text-2xl text-[#0a1030]`} style={{ backgroundColor: COLOR[e.turno] }}>Turno de {e.equipos[e.turno].nombre}</button>
@@ -74,11 +76,10 @@ export default function MandoFrente({ e, ordenar, deshacer, enviando, puedeDesha
           <div className="rounded-2xl bg-white p-5 text-[#0a1030]">
             <p className="flex items-baseline justify-between gap-3"><span className="font-bold text-[#2a48c8]">{e.fase === 'pausa' ? 'En pausa' : 'Reloj en marcha'}</span><span className="text-3xl font-extrabold tabular-nums">{Math.ceil(e.tiempo / 1000)}</span></p>
             <p className="mt-1 grid min-h-[5.5rem] items-center text-3xl font-extrabold leading-tight">{carta.texto}</p>
-            {carta.cita && <p className="text-sm text-[#4a5490]">{carta.cita}</p>}
           </div>
           <button disabled={enviando} onClick={() => ordenar({ tipo: 'acierto' })} className={`${botonBase} bg-[#15924f] py-9 text-3xl`}>Acierto</button>
           <button disabled={enviando || e.monton.length < 2} onClick={() => ordenar({ tipo: 'pasa' })} className={`${botonBase} bg-[#2a48c8] py-6 text-2xl`}>Pasar tarjeta</button>
-          <p className="text-center text-sm text-[#c5ceff]">Si alguien dice una palabra prohibida, pasa la tarjeta.</p>
+          <p className="text-center text-sm text-[#c5ceff]">Si alguien dice lo que pone, pasa la tarjeta.</p>
         </>
       )}
 

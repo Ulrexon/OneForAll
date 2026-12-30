@@ -7,7 +7,7 @@ export const ordenDeTecla = (e: Estado, tecla: string): Orden | null => {
   if (t === 'z') return { juego: 'sala', orden: { tipo: 'deshacer' } };
   if (t === 'm') return { juego: 'sala', orden: { tipo: 'ir', a: null } };
   if (!e.juego) {
-    const a = t === '1' ? 'rosco' : t === '2' ? 'frente' : t === '3' ? 'emojis' : null;
+    const a = t === '1' ? 'rosco' : t === '2' ? 'frente' : t === '3' ? 'emojis' : t === '4' ? 'testamento' : null;
     return a && { juego: 'sala', orden: { tipo: 'ir', a } };
   }
   const fase = faseDe(e);
@@ -23,9 +23,9 @@ export const ordenDeTecla = (e: Estado, tecla: string): Orden | null => {
       return tipo ? { juego: 'rosco', orden: { tipo } } : null;
     }
     case 'frente': {
-      const { equipos: [a, b], duracion, cuantas, turno } = e.frente;
+      const { equipos: [a, b], duracion, cuantas, rondas, turno } = e.frente;
       if (reloj) return { juego: 'frente', orden: { tipo: reloj } };
-      if (t === ' ' && fase === 'previa') return { juego: 'frente', orden: { tipo: 'empezar', config: { nombres: [a.nombre, b.nombre], duracion, cuantas, primero: turno } } };
+      if (t === ' ' && fase === 'previa') return { juego: 'frente', orden: { tipo: 'empezar', config: { nombres: [a.nombre, b.nombre], duracion, cuantas, rondas, primero: turno } } };
       if (t === ' ' && fase === 'espera') return { juego: 'frente', orden: { tipo: 'turno' } };
       const tipo = ({ a: 'acierto', p: 'pasa' } as const)[t];
       return tipo ? { juego: 'frente', orden: { tipo } } : null;
@@ -38,6 +38,13 @@ export const ordenDeTecla = (e: Estado, tecla: string): Orden | null => {
       if (t === 'p') return { juego: 'emojis', orden: { tipo: 'pista' } };
       if (t === '1' || t === '2' || t === '0') return { juego: 'emojis', orden: { tipo: 'punto', equipo: t === '0' ? null : t === '1' ? 0 : 1 } };
       return null;
+    }
+    case 'testamento': {
+      const { nombres, primero, duracion, cuantos } = e.testamento;
+      if (reloj) return { juego: 'testamento', orden: { tipo: reloj } };
+      if (t === ' ' && fase === 'previa') return { juego: 'testamento', orden: { tipo: 'empezar', config: { nombres, primero, duracion, cuantos } } };
+      if (t === ' ') return { juego: 'testamento', orden: { tipo: 'siguiente' } };
+      return t === 'a' || t === 'n' ? { juego: 'testamento', orden: { tipo: 'responde', valor: t === 'a' ? 'antiguo' : 'nuevo' } } : null;
     }
   }
 };

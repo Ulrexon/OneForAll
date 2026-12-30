@@ -11,6 +11,7 @@ export type Estado = {
   fase: Fase;
   equipos: [Equipo, Equipo];
   turno: Indice;
+  rondas: 1 | 2 | 3; // cuántas se juegan
   ronda: 0 | 1 | 2;
   duracion: number; // segundos por turno
   cuantas: number;
@@ -22,18 +23,22 @@ export type Estado = {
   usadas: number[];
 };
 
-export type Configuracion = { nombres: [string, string]; duracion: number; cuantas: number; primero: Indice };
+export type Configuracion = { nombres: [string, string]; duracion: number; cuantas: number; rondas: 1 | 2 | 3; primero: Indice };
 
 export type Orden =
   | { tipo: 'configurar' | 'empezar'; config: Configuracion }
   | { tipo: 'turno' | 'acierto' | 'pasa' | 'pausa' | 'reanudar' | 'terminar' | 'reiniciar' }
   | { tipo: 'ajustarTiempo'; segundos: number };
 
-export const RONDAS = [
-  { nombre: 'Descríbelo', regla: 'Hablad todo lo que queráis, sin decir ninguna palabra de la tarjeta.' },
+const RONDAS = [
+  { nombre: 'Descríbelo', regla: 'Hablad todo lo que queráis, sin decir lo que pone en la tarjeta.' },
   { nombre: 'Una sola palabra', regla: 'Su equipo solo puede decir una palabra por tarjeta.' },
   { nombre: 'Solo mímica', regla: 'Ni palabras ni sonidos: solo gestos.' },
 ] as const;
+
+// Con dos rondas se salta la de una sola palabra, que es la más difícil
+export const rondasDe = (cuantas: 1 | 2 | 3) => (cuantas === 3 ? [...RONDAS] : cuantas === 2 ? [RONDAS[0], RONDAS[2]] : [RONDAS[0]]);
+export const rondaDe = (e: Estado) => rondasDe(e.rondas)[e.ronda];
 
 const equipoNuevo = (nombre: string): Equipo => ({ nombre, puntos: [0, 0, 0] });
 
@@ -41,9 +46,10 @@ export const estadoInicial = (): Estado => ({
   fase: 'previa',
   equipos: [equipoNuevo('Equipo 1'), equipoNuevo('Equipo 2')],
   turno: 0,
+  rondas: 2,
   ronda: 0,
   duracion: 60,
-  cuantas: 20,
+  cuantas: 15,
   tiempo: 60000,
   mazo: [],
   monton: [],
@@ -56,7 +62,7 @@ export const total = (q: Equipo) => q.puntos[0] + q.puntos[1] + q.puntos[2];
 
 const deTema = (tema: 'biblia' | 'iglesia') => TARJETAS.map((_, i) => i).filter(i => TARJETAS[i].tema === tema);
 
-// Siete de cada diez son bíblicas y el resto, de la vida de iglesia
+// Siete de cada diez son bíblicas y el resto, de la iglesia y de Nochevieja
 const mazoNuevo = (cuantas: number, usadas: number[]) => {
   const biblicas = Math.round(cuantas * 0.7);
   return [...sacar(deTema('biblia'), usadas, biblicas), ...sacar(deTema('iglesia'), usadas, cuantas - biblicas)];
@@ -68,6 +74,7 @@ const aplicarConfig = (e: Estado, c: Configuracion): Estado => ({
   turno: c.primero,
   duracion: c.duracion,
   cuantas: c.cuantas,
+  rondas: c.rondas,
   tiempo: c.duracion * 1000,
 });
 
@@ -109,7 +116,7 @@ export const aplicar = (e: Estado, o: Orden): Estado => {
       };
       if (monton.length) return s;
       const cierre = { equipo: e.turno, motivo: 'ronda' as const };
-      if (e.ronda === 2) return { ...s, fase: 'fin', cierre };
+      if (e.ronda + 1 === e.rondas) return { ...s, fase: 'fin', cierre };
       return { ...s, fase: 'espera', ronda: (e.ronda + 1) as 1 | 2, turno: otro(e.turno), monton: barajar(e.mazo), cierre };
     }
     case 'pasa':
@@ -128,6 +135,7 @@ export const aplicar = (e: Estado, o: Orden): Estado => {
         equipos: [equipoNuevo(e.equipos[0].nombre), equipoNuevo(e.equipos[1].nombre)],
         duracion: e.duracion,
         cuantas: e.cuantas,
+        rondas: e.rondas,
         tiempo: e.duracion * 1000,
         usadas: e.usadas,
       };

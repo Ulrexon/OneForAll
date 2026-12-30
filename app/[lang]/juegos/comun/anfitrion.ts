@@ -3,6 +3,7 @@ import { segundos } from '../rosco/juego';
 import { LETRAS } from '../rosco/preguntas';
 import { ACERTIJOS } from '../emojis/acertijos';
 import { TARJETAS } from '../frente/tarjetas';
+import { VERSICULOS } from '../testamento/versiculos';
 import { Sala, codigoNuevo, codigoValido } from './sala';
 import { Sonido } from './sonido';
 
@@ -25,7 +26,7 @@ type Historial = { [J in Juego]: Estado[J][] };
 
 const CLAVE = 'juegos-sala';
 const SIN_HISTORIAL = ['configurar', 'empezar', 'reiniciar', 'mostrarPregunta', 'pausa', 'reanudar'];
-const historialVacio = (): Historial => ({ rosco: [], frente: [], emojis: [] });
+const historialVacio = (): Historial => ({ rosco: [], frente: [], emojis: [], testamento: [] });
 
 // Órdenes que dan igual si llegan dos veces o tarde: no gastan número de jugada
 const sinTurno = (o: Orden) => (o.juego === 'sala' ? o.orden.tipo !== 'deshacer' : o.orden.tipo === 'configurar' || o.orden.tipo === 'mostrarPregunta');
@@ -33,13 +34,22 @@ const sinTurno = (o: Orden) => (o.juego === 'sala' ? o.orden.tipo !== 'deshacer'
 const leerGuardada = (): { codigo: string; estado: Estado; historial: Historial } | null => {
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
-    const e: Estado | undefined = g?.estado;
-    const encaja =
-      codigoValido(g?.codigo ?? '') &&
-      e?.rosco?.jugadores?.[1]?.letras?.length === LETRAS.length &&
-      e.frente?.mazo?.every(i => i < TARJETAS.length) &&
-      e.emojis?.lista?.every(i => i < ACERTIJOS.length);
-    return encaja && e ? { codigo: g.codigo, estado: pausar(e), historial: { ...historialVacio(), ...g.historial } } : null;
+    if (!g?.estado || !codigoValido(g.codigo ?? '')) return null;
+    const e: Estado = { ...estadoInicial(), ...g.estado };
+    const historial: Historial = { ...historialVacio(), ...g.historial };
+    const sirve: { [J in Juego]: boolean } = {
+      rosco: e.rosco.jugadores[1].letras.length === LETRAS.length,
+      frente: !!e.frente.rondas && e.frente.mazo.every(i => i < TARJETAS.length),
+      emojis: e.emojis.lista.every(i => i < ACERTIJOS.length),
+      testamento: e.testamento.lista.every(i => i < VERSICULOS.length),
+    };
+    // Una partida guardada con una versión anterior de un juego se descarta; el código y los demás juegos se conservan
+    const nuevo = estadoInicial();
+    if (!sirve.rosco) { e.rosco = nuevo.rosco; historial.rosco = []; }
+    if (!sirve.frente) { e.frente = nuevo.frente; historial.frente = []; }
+    if (!sirve.emojis) { e.emojis = nuevo.emojis; historial.emojis = []; }
+    if (!sirve.testamento) { e.testamento = nuevo.testamento; historial.testamento = []; }
+    return { codigo: g.codigo, estado: pausar(e), historial };
   } catch {
     return null;
   }
@@ -211,7 +221,7 @@ export class Anfitrion {
   }
 
   private sonar(o: Orden) {
-    const cual = efectoDe(o);
+    const cual = efectoDe(o, this.vista.estado);
     if (cual) this.sonido.sonar(cual);
   }
 

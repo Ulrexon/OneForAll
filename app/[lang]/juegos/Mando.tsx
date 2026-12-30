@@ -9,6 +9,7 @@ import { useDespierta } from './comun/usarDespierta';
 import MandoEmojis from './emojis/MandoEmojis';
 import MandoFrente from './frente/MandoFrente';
 import MandoRosco from './rosco/MandoRosco';
+import MandoTestamento from './testamento/MandoTestamento';
 
 const CLAVE = 'juegos-mando';
 
@@ -97,6 +98,7 @@ const Conectado = ({ codigo }: { codigo: string }) => {
       {e.juego === 'rosco' && <MandoRosco e={e.rosco} ordenar={orden => enviar({ juego: 'rosco', orden })} {...comunes} />}
       {e.juego === 'frente' && <MandoFrente e={e.frente} ordenar={orden => enviar({ juego: 'frente', orden })} {...comunes} />}
       {e.juego === 'emojis' && <MandoEmojis e={e.emojis} ordenar={orden => enviar({ juego: 'emojis', orden })} {...comunes} />}
+      {e.juego === 'testamento' && <MandoTestamento e={e.testamento} ordenar={orden => enviar({ juego: 'testamento', orden })} {...comunes} />}
 
       <Desplegable titulo="Volumen">
         <Volumen nombre="Música" canal="musica" valor={e.volMusica} ordenar={deSala} />

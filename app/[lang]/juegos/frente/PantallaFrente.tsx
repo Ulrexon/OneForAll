@@ -1,6 +1,6 @@
 import React from 'react';
 import { COLOR, Confeti, Cronometro, Ganador, MarcadorEquipo } from '../comun/estilos';
-import { type Estado, RONDAS, ganador, total } from './juego';
+import { type Estado, ganador, rondaDe, rondasDe, total } from './juego';
 import { TARJETAS } from './tarjetas';
 
 const tamano = (texto: string) => `min(${texto.length <= 14 ? '24vh, 11vw' : texto.length <= 26 ? '19vh, 8.6vw' : '15vh, 6.8vw'})`;
@@ -8,11 +8,11 @@ const tamano = (texto: string) => `min(${texto.length <= 14 ? '24vh, 11vw' : tex
 const Reglas = ({ e }: { e: Estado }) => (
   <div className="w-full max-w-[84vw]">
     <h1 className="text-balance text-center text-[min(10vh,6vw)] font-extrabold leading-none [font-stretch:112%]">¿Quién lo tiene en la frente?</h1>
-    <p className="mt-[3vh] text-balance text-center text-[min(4vh,2.6vw)] text-[#c5ceff]">Uno se pone de espaldas a la pantalla y su equipo le ayuda a adivinar. Las mismas tarjetas salen en las tres rondas.</p>
-    <ol className="mt-[6vh] grid grid-cols-3 gap-[2vw]">
-      {RONDAS.map((r, i) => (
+    <p className="mt-[3vh] text-balance text-center text-[min(4vh,2.6vw)] text-[#c5ceff]">Uno se pone de espaldas a la pantalla y su equipo le ayuda a adivinar.{e.rondas > 1 && ' En cada ronda vuelven a salir las mismas tarjetas.'}</p>
+    <ol className="mx-auto mt-[6vh] grid gap-[2vw]" style={{ gridTemplateColumns: `repeat(${e.rondas}, minmax(0, 1fr))`, maxWidth: `${28 * e.rondas}vw` }}>
+      {rondasDe(e.rondas).map((r, i) => (
         <li key={r.nombre} className="rounded-3xl bg-[#16205a] p-[2.4vw]">
-          <p className="text-[min(4.6vh,2.8vw)] font-extrabold leading-tight"><span className="text-[#ff9f1c]">{i + 1}.</span> {r.nombre}</p>
+          <p className="text-[min(4.6vh,2.8vw)] font-extrabold leading-tight">{e.rondas > 1 && <span className="text-[#ff9f1c]">{i + 1}. </span>}{r.nombre}</p>
           <p className="mt-[1.5vh] text-[min(3.2vh,2vw)] leading-snug text-[#c5ceff]">{r.regla}</p>
         </li>
       ))}
@@ -38,9 +38,9 @@ const Espera = ({ e }: { e: Estado }) => {
         </div>
       )}
       <div>
-        <p className="text-[min(5vh,3vw)] font-bold text-[#c5ceff]">Ronda {e.ronda + 1}</p>
-        <p className={`font-extrabold leading-none ${nueva ? 'text-[min(14vh,8.4vw)]' : 'text-[min(9vh,5.6vw)]'}`}>{RONDAS[e.ronda].nombre}</p>
-        {nueva && <p className="mt-[2vh] max-w-[80vw] text-balance text-[min(4.4vh,2.8vw)]">{RONDAS[e.ronda].regla}</p>}
+        {e.rondas > 1 && <p className="text-[min(5vh,3vw)] font-bold text-[#c5ceff]">Ronda {e.ronda + 1}</p>}
+        <p className={`font-extrabold leading-none ${nueva ? 'text-[min(14vh,8.4vw)]' : 'text-[min(9vh,5.6vw)]'}`}>{rondaDe(e).nombre}</p>
+        {nueva && <p className="mt-[2vh] max-w-[80vw] text-balance text-[min(4.4vh,2.8vw)]">{rondaDe(e).regla}</p>}
       </div>
       <p className="text-[min(6vh,3.8vw)] font-bold">Turno de <span style={{ color: COLOR[e.turno] }}>{e.equipos[e.turno].nombre}</span></p>
     </div>
@@ -52,13 +52,13 @@ const Final = ({ e }: { e: Estado }) => (
     <Ganador ganador={ganador(e)} nombres={[e.equipos[0].nombre, e.equipos[1].nombre]} />
     <table className="text-center text-[min(4.4vh,2.8vw)] font-bold tabular-nums">
       <thead className="text-[min(3vh,2vw)] text-[#c5ceff]">
-        <tr><th /> {RONDAS.map(r => <th key={r.nombre} className="px-[1.6vw] pb-[1vh] font-semibold">{r.nombre}</th>)}<th className="px-[1.6vw] pb-[1vh] font-semibold">Total</th></tr>
+        <tr><th /> {rondasDe(e.rondas).map(r => <th key={r.nombre} className="px-[1.6vw] pb-[1vh] font-semibold">{r.nombre}</th>)}<th className="px-[1.6vw] pb-[1vh] font-semibold">Total</th></tr>
       </thead>
       <tbody>
         {e.equipos.map((q, i) => (
           <tr key={i} className="border-t-2 border-[#24327f]">
             <th className="py-[1.2vh] pr-[2vw] text-left" style={{ color: COLOR[i] }}>{q.nombre}</th>
-            {q.puntos.map((p, k) => <td key={k}>{p}</td>)}
+            {q.puntos.slice(0, e.rondas).map((p, k) => <td key={k}>{p}</td>)}
             <td className="text-[min(7vh,4.4vw)] font-extrabold leading-none">{total(q)}</td>
           </tr>
         ))}
@@ -93,7 +93,7 @@ export default function PantallaFrente({ e }: { e: Estado }) {
       </div>
       {enTurno && (
         <div className="flex h-[11vh] shrink-0 items-end justify-between gap-[2vw] text-[min(4vh,2.5vw)] font-bold">
-          <p>Ronda {e.ronda + 1}: {RONDAS[e.ronda].nombre}</p>
+          <p>{e.rondas > 1 && `Ronda ${e.ronda + 1}: `}{rondaDe(e).nombre}</p>
           {ultima !== undefined && <p key={ultima} className="juego-entra min-w-0 truncate rounded-full bg-[#15924f] px-[1em] py-[0.15em]">{TARJETAS[ultima].texto}</p>}
           <p className="shrink-0 text-[#c5ceff]">{e.monton.length === 1 ? 'Queda 1' : `Quedan ${e.monton.length}`}</p>
         </div>

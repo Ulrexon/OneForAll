@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import ScrollToTop from "./components/ScrollToTop";
 import BackgroundAnimation from "./components/BackgroundAnimation";
+import Anuncios from "./components/Anuncios";
 
 const interFont = Inter({
   variable: "--font-sans",
@@ -36,11 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1141041890300704"
-          crossOrigin="anonymous"
-        ></script>
+        <Anuncios />
       </head>
       <body
         className={`${interFont.variable} antialiased text-white min-h-screen relative pb-32`}

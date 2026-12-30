@@ -1,8 +1,7 @@
 import React from 'react';
+import { anchoDe } from '../comun/estilos';
 import { type EstadoLetra, type Jugador, contar, segundos } from './juego';
 import { LETRAS } from './preguntas';
-
-export const COLOR_JUGADOR = ['#ff9f1c', '#45c4ff'] as const;
 
 const RELLENO: Record<EstadoLetra, string> = { pendiente: '#2a48c8', pasada: '#0a1030', acierto: '#15924f', fallo: '#d3203a' };
 
@@ -20,7 +19,7 @@ export default function Rosco({ jugador: j, color, activo, marcarLetra }: Props)
   const apuro = activo && s <= 10 && s > 0;
   const aciertos = contar(j, 'acierto');
   const fallos = contar(j, 'fallo');
-  const tamNombre = Math.min(84, 900 / Math.max(j.nombre.length, 1));
+  const tamNombre = Math.min(84, 580 / Math.max(anchoDe(j.nombre), 1));
 
   return (
     <svg viewBox="0 0 1000 1000" className="h-full w-full" role="img" aria-label={`${j.nombre}: ${aciertos} aciertos, ${fallos} fallos, ${s} segundos`}>
@@ -38,7 +37,7 @@ export default function Rosco({ jugador: j, color, activo, marcarLetra }: Props)
         const estado = j.letras[i];
         return (
           <g key={LETRAS[i]} transform={`translate(${x} ${y})`}>
-            <g className={actual ? 'rosco-actual' : undefined}>
+            <g className={actual ? 'juego-latido' : undefined}>
               <circle
                 r={actual ? 56 : 48}
                 fill={actual ? '#fff' : RELLENO[estado]}

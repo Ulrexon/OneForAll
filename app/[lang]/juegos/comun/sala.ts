@@ -35,7 +35,7 @@ export class Sala {
     const otro: Papel = this.papel === 'pantalla' ? 'mando' : 'pantalla';
 
     if (typeof BroadcastChannel !== 'undefined') {
-      this.canal = new BroadcastChannel(`rosco-${this.codigo}`);
+      this.canal = new BroadcastChannel(`juegos-${this.codigo}`);
       this.canal.onmessage = ev => {
         if (ev.data?.para === this.papel) this.alRecibir(ev.data.mensaje);
       };
@@ -49,7 +49,7 @@ export class Sala {
     const clave = await crypto.subtle.importKey('raw', bytesClave, 'AES-GCM', false, ['encrypt', 'decrypt']);
     if (this.cerrada) return;
     this.clave = clave;
-    const base = `rosco/${Array.from(bytesTema.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('')}`;
+    const base = `juegos/${Array.from(bytesTema.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('')}`;
     this.tema = `${base}/${otro}`;
 
     document.addEventListener('visibilitychange', this.alVolver);

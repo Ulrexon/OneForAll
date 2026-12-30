@@ -1,30 +1,13 @@
-import Link from 'next/link';
+"use client";
 
-const JUEGOS = [
-  {
-    ruta: 'rosco',
-    nombre: 'El Rosco Bíblico',
-    texto: 'Dos participantes, un rosco de la A a la Z para cada uno y un presentador que lo lleva todo desde el móvil.',
-  },
-];
+import dynamic from 'next/dynamic';
 
-export default async function JuegosPage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#0a1030] text-white">
-      <div className="mx-auto max-w-3xl px-5 py-16">
-        <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:115%]">Juegos</h1>
-        <ul className="mt-10 grid gap-4">
-          {JUEGOS.map(j => (
-            <li key={j.ruta}>
-              <Link href={`/${lang}/juegos/${j.ruta}`} className="block rounded-2xl bg-[#16205a] p-6 outline-none transition-colors hover:bg-[#1d2a72] focus-visible:ring-4 focus-visible:ring-[#ff9f1c]">
-                <h2 className="text-2xl font-bold">{j.nombre}</h2>
-                <p className="mt-2 max-w-prose text-[#c5ceff]">{j.texto}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
+// Solo en el navegador: la partida vive en localStorage y en la conexión entre pantalla y mando
+const Pantalla = dynamic(() => import('./Pantalla'), {
+  ssr: false,
+  loading: () => <div className="fixed inset-0 z-[100] grid place-items-center bg-[#0a1030] text-[#c5ceff]">Cargando…</div>,
+});
+
+export default function PaginaPantalla() {
+  return <Pantalla />;
 }

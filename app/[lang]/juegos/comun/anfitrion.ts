@@ -1,5 +1,8 @@
-import { type Estado, type Orden, aplicar, avanzarReloj, estadoInicial, segundos } from './juego';
-import { LETRAS } from './preguntas';
+import { type Estado, type Juego, type Orden, aplicarJuego, avanzar, efectoDe, estadoInicial, faseDe, pausar, relojDe } from './global';
+import { segundos } from '../rosco/juego';
+import { LETRAS } from '../rosco/preguntas';
+import { ACERTIJOS } from '../emojis/acertijos';
+import { TARJETAS } from '../frente/tarjetas';
 import { Sala, codigoNuevo, codigoValido } from './sala';
 import { Sonido } from './sonido';
 
@@ -18,26 +21,34 @@ export type VistaPantalla = {
   desplazada: boolean; // se ha abierto la pantalla en otra pestaña de este navegador
 };
 
-const CLAVE = 'rosco-partida';
-const SIN_SEQ: Orden['tipo'][] = ['configurar', 'mostrarPregunta', 'volumen'];
-const CON_HISTORIAL: Orden['tipo'][] = ['turno', 'acierto', 'fallo', 'pasa', 'terminar', 'ajustarTiempo'];
+type Historial = { [J in Juego]: Estado[J][] };
 
-const leerGuardada = (): { codigo: string; estado: Estado; historial: Estado[] } | null => {
+const CLAVE = 'juegos-sala';
+const SIN_HISTORIAL = ['configurar', 'empezar', 'reiniciar', 'mostrarPregunta', 'pausa', 'reanudar'];
+const historialVacio = (): Historial => ({ rosco: [], frente: [], emojis: [] });
+
+// Órdenes que dan igual si llegan dos veces o tarde: no gastan número de jugada
+const sinTurno = (o: Orden) => (o.juego === 'sala' ? o.orden.tipo !== 'deshacer' : o.orden.tipo === 'configurar' || o.orden.tipo === 'mostrarPregunta');
+
+const leerGuardada = (): { codigo: string; estado: Estado; historial: Historial } | null => {
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
-    if (!g || !codigoValido(g.codigo) || g.estado?.jugadores?.[1]?.letras?.length !== LETRAS.length) return null;
-    // Si se recarga la página a mitad de turno, el reloj vuelve parado
-    const estado: Estado = g.estado.fase === 'jugando' ? { ...g.estado, fase: 'pausa' } : g.estado;
-    return { codigo: g.codigo, estado, historial: Array.isArray(g.historial) ? g.historial : [] };
+    const e: Estado | undefined = g?.estado;
+    const encaja =
+      codigoValido(g?.codigo ?? '') &&
+      e?.rosco?.jugadores?.[1]?.letras?.length === LETRAS.length &&
+      e.frente?.mazo?.every(i => i < TARJETAS.length) &&
+      e.emojis?.lista?.every(i => i < ACERTIJOS.length);
+    return encaja && e ? { codigo: g.codigo, estado: pausar(e), historial: { ...historialVacio(), ...g.historial } } : null;
   } catch {
     return null;
   }
 };
 
 // La pantalla tiene la única copia buena de la partida: aplica las órdenes, lleva el reloj y avisa a los mandos
-export class Partida {
+export class Anfitrion {
   private vista: VistaPantalla;
-  private historial: Estado[];
+  private historial: Historial;
   private oyentes = new Set<() => void>();
   private sala: Sala | null = null;
   private sonido = new Sonido();
@@ -52,7 +63,7 @@ export class Partida {
 
   constructor() {
     const g = leerGuardada();
-    this.historial = g?.historial ?? [];
+    this.historial = g?.historial ?? historialVacio();
     this.vista = {
       estado: g?.estado ?? estadoInicial(),
       codigo: g?.codigo ?? codigoNuevo(),
@@ -76,7 +87,7 @@ export class Partida {
 
   abrir() {
     if (typeof BroadcastChannel !== 'undefined') {
-      this.pestanas = new BroadcastChannel('rosco-pantallas');
+      this.pestanas = new BroadcastChannel('juegos-pantallas');
       this.pestanas.postMessage('abierta');
       this.pestanas.onmessage = () => {
         this.cerrar();
@@ -117,10 +128,15 @@ export class Partida {
   }
 
   activarSonido() {
-    const { volMusica, volEfectos, fase } = this.vista.estado;
+    const { volMusica, volEfectos } = this.vista.estado;
     this.sonido.volumen(volMusica, volEfectos);
     this.sonido.activar();
-    this.sonido.musica(fase === 'jugando');
+    this.ponerMusica();
+  }
+
+  private ponerMusica() {
+    const e = this.vista.estado;
+    this.sonido.musica(faseDe(e) !== 'jugando' ? null : e.juego === 'rosco' ? 'tension' : 'alegre');
   }
 
   private latido = () => {
@@ -130,18 +146,17 @@ export class Partida {
     this.ultimaMarca = ahora;
 
     const antes = this.vista.estado;
-    const despues = avanzarReloj(antes, ms);
+    const despues = avanzar(antes, ms);
     if (despues !== antes) {
-      const s0 = segundos(antes.jugadores[antes.turno].tiempo);
-      const s1 = segundos(despues.jugadores[antes.turno].tiempo);
-      if (s1 === 0) {
+      if (faseDe(despues) !== 'jugando') {
         this.apuntar(antes);
-        this.poner(despues);
+        this.poner({ ...despues, seq: antes.seq + 1 });
         this.sonido.sonar('tiempo');
-        if (despues.fase === 'fin') this.celebrar(1800);
+        if (faseDe(despues) === 'fin') this.celebrar(1800);
       } else {
         this.vista = { ...this.vista, estado: despues };
-        if (s1 !== s0) {
+        const s1 = segundos(relojDe(despues));
+        if (s1 !== segundos(relojDe(antes))) {
           if (s1 <= 10) this.sonido.sonar('aviso');
           this.oyentes.forEach(f => f());
           this.guardar();
@@ -162,42 +177,57 @@ export class Partida {
     if (msg.t === 'orden') {
       if (msg.k <= (this.recibidas[msg.mando] ?? 0)) return; // repetida: ya llegó por el otro camino
       this.recibidas[msg.mando] = msg.k;
-      if (SIN_SEQ.includes(msg.orden.tipo) || msg.seq === this.vista.estado.seq) this.ordenar(msg.orden);
+      if (sinTurno(msg.orden) || msg.seq === this.vista.estado.seq) this.ordenar(msg.orden);
     }
     this.publicar();
   };
 
   ordenar(o: Orden) {
     const antes = this.vista.estado;
-
-    if (o.tipo === 'deshacer') {
-      const previo = this.historial.pop();
-      if (!previo) return;
-      if (this.avisoFinal) clearTimeout(this.avisoFinal);
-      this.poner({
-        ...previo,
-        fase: previo.fase === 'jugando' ? 'pausa' : previo.fase,
-        seq: antes.seq + 1,
-        mostrarPregunta: antes.mostrarPregunta,
-        volMusica: antes.volMusica,
-        volEfectos: antes.volEfectos,
-      });
-      return;
+    if (o.juego === 'sala') {
+      if (o.orden.tipo === 'deshacer') return this.deshacer();
+      if (o.orden.tipo === 'ir') {
+        if (o.orden.a === antes.juego) return;
+        this.callarFinal();
+        this.poner({ ...pausar(antes), juego: o.orden.a });
+      } else {
+        const { canal, valor } = o.orden;
+        this.poner({ ...antes, ...(canal === 'musica' ? { volMusica: valor } : { volEfectos: valor }) });
+        this.sonido.volumen(this.vista.estado.volMusica, this.vista.estado.volEfectos);
+      }
+      return this.sonar(o);
     }
 
-    const despues = aplicar(antes, o);
+    const despues = aplicarJuego(antes, o);
     if (despues === antes) return;
-    if (CON_HISTORIAL.includes(o.tipo)) this.apuntar(antes);
-    if (o.tipo === 'empezar' || o.tipo === 'reiniciar') this.historial = [];
-    if (o.tipo === 'reiniciar' && this.avisoFinal) clearTimeout(this.avisoFinal);
-    this.poner(despues);
-
-    if (o.tipo === 'acierto' || o.tipo === 'fallo' || o.tipo === 'pasa' || o.tipo === 'turno') this.sonido.sonar(o.tipo);
-    if (o.tipo === 'volumen') {
-      this.sonido.volumen(despues.volMusica, despues.volEfectos);
-      if (o.canal === 'efectos') this.sonido.sonar('acierto');
+    if (!SIN_HISTORIAL.includes(o.orden.tipo)) this.apuntar(antes);
+    if (o.orden.tipo === 'empezar' || o.orden.tipo === 'reiniciar') {
+      this.historial = { ...this.historial, [o.juego]: [] };
+      this.callarFinal();
     }
-    if (despues.fase === 'fin' && antes.fase !== 'fin') this.celebrar(o.tipo === 'terminar' ? 0 : 1200);
+    this.poner(sinTurno(o) ? despues : { ...despues, seq: antes.seq + 1 });
+    this.sonar(o);
+    if (faseDe(despues) === 'fin' && faseDe(antes) !== 'fin') this.celebrar(o.orden.tipo === 'acierto' || o.orden.tipo === 'fallo' ? 1200 : 0);
+  }
+
+  private sonar(o: Orden) {
+    const cual = efectoDe(o);
+    if (cual) this.sonido.sonar(cual);
+  }
+
+  private deshacer() {
+    const e = this.vista.estado;
+    if (!e.juego) return;
+    const lista = this.historial[e.juego];
+    if (!lista.length) return;
+    this.historial = { ...this.historial, [e.juego]: lista.slice(0, -1) };
+    this.callarFinal();
+    const previo: Estado = { ...e, seq: e.seq + 1, [e.juego]: lista[lista.length - 1] };
+    this.poner(pausar({ ...previo, rosco: { ...previo.rosco, mostrarPregunta: e.rosco.mostrarPregunta } }));
+  }
+
+  private callarFinal() {
+    if (this.avisoFinal) clearTimeout(this.avisoFinal);
   }
 
   private celebrar(espera: number) {
@@ -205,12 +235,12 @@ export class Partida {
   }
 
   private apuntar(e: Estado) {
-    this.historial = [...this.historial, e].slice(-20);
+    if (e.juego) this.historial = { ...this.historial, [e.juego]: [...this.historial[e.juego], e[e.juego]].slice(-20) };
   }
 
   private poner(estado: Estado) {
-    this.sonido.musica(estado.fase === 'jugando');
     this.cambiar({ estado });
+    this.ponerMusica();
     this.guardar();
     this.publicar();
   }
@@ -223,7 +253,7 @@ export class Partida {
       t: 'estado',
       n: this.n,
       estado: this.vista.estado,
-      puedeDeshacer: this.historial.length > 0,
+      puedeDeshacer: !!this.vista.estado.juego && this.historial[this.vista.estado.juego].length > 0,
       recibidas: this.recibidas,
     };
     this.sala.enviar(mensaje);

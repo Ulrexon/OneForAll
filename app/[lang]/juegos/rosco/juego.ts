@@ -17,15 +17,12 @@ export type Jugador = {
 export type Fase = 'previa' | 'espera' | 'jugando' | 'pausa' | 'fin';
 
 export type Estado = {
-  seq: number;
   fase: Fase;
   turno: Indice;
   proximo: Indice;
   duracion: number; // segundos
   jugadores: [Jugador, Jugador];
   mostrarPregunta: boolean;
-  volMusica: number;
-  volEfectos: number;
 };
 
 export type Configuracion = { nombres: [string, string]; duracion: number; primero: Indice; intercambiados: boolean };
@@ -33,10 +30,9 @@ export type Configuracion = { nombres: [string, string]; duracion: number; prime
 export type Orden =
   | { tipo: 'configurar'; config: Configuracion }
   | { tipo: 'empezar'; config: Configuracion }
-  | { tipo: 'turno' | 'acierto' | 'fallo' | 'pasa' | 'pausa' | 'reanudar' | 'terminar' | 'reiniciar' | 'deshacer' }
+  | { tipo: 'turno' | 'acierto' | 'fallo' | 'pasa' | 'pausa' | 'reanudar' | 'terminar' | 'reiniciar' }
   | { tipo: 'ajustarTiempo'; jugador: Indice; segundos: number }
-  | { tipo: 'mostrarPregunta'; valor: boolean }
-  | { tipo: 'volumen'; canal: 'musica' | 'efectos'; valor: number };
+  | { tipo: 'mostrarPregunta'; valor: boolean };
 
 const TOTAL = LETRAS.length;
 
@@ -50,15 +46,12 @@ const jugadorNuevo = (nombre: string, rosco: Indice, duracion: number): Jugador 
 });
 
 export const estadoInicial = (): Estado => ({
-  seq: 0,
   fase: 'previa',
   turno: 0,
   proximo: 0,
   duracion: 240,
   jugadores: [jugadorNuevo('Participante 1', 0, 240), jugadorNuevo('Participante 2', 1, 240)],
   mostrarPregunta: true,
-  volMusica: 0.6,
-  volEfectos: 0.9,
 });
 
 export const preguntaDe = (j: Jugador, letra = j.actual) => {
@@ -104,11 +97,6 @@ const aplicarConfig = (e: Estado, c: Configuracion): Estado => ({
 
 // Devuelve el mismo objeto si la orden no tiene sentido en este momento
 export const aplicar = (e: Estado, o: Orden): Estado => {
-  const nuevo = reducir(e, o);
-  return nuevo === e ? e : { ...nuevo, seq: e.seq + 1 };
-};
-
-const reducir = (e: Estado, o: Orden): Estado => {
   const j = e.jugadores[e.turno];
   switch (o.tipo) {
     case 'configurar':
@@ -158,21 +146,16 @@ const reducir = (e: Estado, o: Orden): Estado => {
     }
     case 'mostrarPregunta':
       return { ...e, mostrarPregunta: o.valor };
-    case 'volumen':
-      return o.canal === 'musica' ? { ...e, volMusica: o.valor } : { ...e, volEfectos: o.valor };
-    case 'deshacer':
-      return e; // lo resuelve la pantalla, que guarda el historial
   }
 };
 
-// Avance del reloj; no cambia `seq` salvo cuando se acaba el tiempo
 export const avanzarReloj = (e: Estado, ms: number): Estado => {
   if (e.fase !== 'jugando') return e;
   const j = e.jugadores[e.turno];
   const tiempo = Math.max(0, j.tiempo - ms);
   if (tiempo > 0) return { ...e, jugadores: conJugador(e, e.turno, { ...j, tiempo }) };
   const agotado: Jugador = { ...j, tiempo: 0, ultima: { letra: j.actual, resultado: 'tiempo' } };
-  return { ...cerrarTurno({ ...e, jugadores: conJugador(e, e.turno, agotado) }), seq: e.seq + 1 };
+  return cerrarTurno({ ...e, jugadores: conJugador(e, e.turno, agotado) });
 };
 
 // Gana quien más acierta; a igualdad, quien menos falla; y si no, a quien le sobra más tiempo

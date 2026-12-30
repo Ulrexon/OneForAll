@@ -1,5 +1,5 @@
-import type { Estado, Orden } from './juego';
-import type { MensajeAMando, MensajeAPantalla } from './partida';
+import type { Estado, Orden } from './global';
+import type { MensajeAMando, MensajeAPantalla } from './anfitrion';
 import { Sala } from './sala';
 
 export type VistaMando = {

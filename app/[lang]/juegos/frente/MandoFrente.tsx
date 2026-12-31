@@ -23,9 +23,9 @@ const Preparar = ({ e, ordenar }: { e: Estado; ordenar: (o: Orden) => void }) =>
       <Selector etiqueta="Rondas" valor={config.rondas} opciones={[[1, 'Una: describir'], [2, 'Dos: describir y mímica'], [3, 'Tres: describir, una sola palabra y mímica']]} cambiar={n => cambiar({ rondas: n === 1 ? 1 : n === 2 ? 2 : 3 })} />
       <Selector etiqueta="Tarjetas" valor={config.cuantas} opciones={[[10, '10 (partida corta)'], [15, '15'], [20, '20'], [30, '30 (partida larga)']]} cambiar={cuantas => cambiar({ cuantas })} />
       <QuienEmpieza nombres={[config.nombres[0].trim() || 'Equipo 1', config.nombres[1].trim() || 'Equipo 2']} primero={config.primero} cambiar={primero => cambiar({ primero })} />
-      <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#0a1030]`}>Empezar partida</button>
+      <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#04303a]`}>Empezar partida</button>
       <Desplegable titulo={`Repasar las ${TARJETAS.length} tarjetas`}>
-        <p className="text-sm text-[#c5ceff]">En cada partida salen unas cuantas al azar, sin repetir las ya jugadas mientras queden nuevas.</p>
+        <p className="text-sm text-[#c6e9ec]">En cada partida salen unas cuantas al azar, sin repetir las ya jugadas mientras queden nuevas.</p>
         <ul className="grid grid-cols-2 gap-x-4 gap-y-1 leading-snug">
           {TARJETAS.map(t => <li key={t.texto}>{t.texto}</li>)}
         </ul>
@@ -44,42 +44,42 @@ export default function MandoFrente({ e, ordenar, deshacer, enviando, puedeDesha
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3">
         {e.equipos.map((q, i) => (
-          <div key={i} className={`flex items-center justify-between gap-2 rounded-2xl bg-[#16205a] p-3 ${e.fase !== 'fin' && e.turno === i ? 'ring-2 ring-inset' : ''}`} style={{ ['--tw-ring-color' as string]: COLOR[i] }}>
+          <div key={i} className={`flex items-center justify-between gap-2 rounded-2xl bg-[#084a55] p-3 ${e.fase !== 'fin' && e.turno === i ? 'ring-2 ring-inset' : ''}`} style={{ ['--tw-ring-color' as string]: COLOR[i] }}>
             <span className="min-w-0 truncate font-bold" style={{ color: COLOR[i] }}>{q.nombre}</span>
             <span className="text-3xl font-extrabold tabular-nums">{total(q)}</span>
           </div>
         ))}
       </div>
 
-      {e.fase === 'fin' && <p className="rounded-2xl bg-white p-5 text-3xl font-extrabold text-[#0a1030]">{gana === null ? '¡Empate!' : `Equipo ganador: ${e.equipos[gana].nombre}`}</p>}
+      {e.fase === 'fin' && <p className="rounded-2xl bg-white p-5 text-3xl font-extrabold text-[#04303a]">{gana === null ? '¡Empate!' : `Equipo ganador: ${e.equipos[gana].nombre}`}</p>}
 
       {e.fase !== 'fin' && (
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-bold">{e.rondas > 1 && `Ronda ${e.ronda + 1}: `}{rondaDe(e).nombre}</p>
-          <p className="shrink-0 text-[#c5ceff]">Quedan {e.monton.length}</p>
+          <p className="shrink-0 text-[#c6e9ec]">Quedan {e.monton.length}</p>
         </div>
       )}
 
       {e.fase === 'espera' && (
         <>
-          <div className="rounded-2xl bg-white p-5 text-[#0a1030]">
-            {e.cierre && <p className="font-bold text-[#2a48c8]">{e.equipos[e.cierre.equipo].nombre}: {e.acertadas.length} en este turno</p>}
+          <div className="rounded-2xl bg-white p-5 text-[#04303a]">
+            {e.cierre && <p className="font-bold text-[#0e6c6b]">{e.equipos[e.cierre.equipo].nombre}: {e.acertadas.length} en este turno</p>}
             <p className="mt-1 text-xl font-semibold leading-snug">{rondaDe(e).regla}</p>
             <p className="mt-3 leading-snug">Quien adivina se pone de espaldas a la pantalla. Cuando esté listo, da comienzo al turno.</p>
           </div>
-          <button disabled={enviando} onClick={() => ordenar({ tipo: 'turno' })} className={`${botonBase} py-8 text-2xl text-[#0a1030]`} style={{ backgroundColor: COLOR[e.turno] }}>Turno de {e.equipos[e.turno].nombre}</button>
+          <button disabled={enviando} onClick={() => ordenar({ tipo: 'turno' })} className={`${botonBase} py-8 text-2xl text-[#04303a]`} style={{ backgroundColor: COLOR[e.turno] }}>Turno de {e.equipos[e.turno].nombre}</button>
         </>
       )}
 
       {enTurno && (
         <>
-          <div className="rounded-2xl bg-white p-5 text-[#0a1030]">
-            <p className="flex items-baseline justify-between gap-3"><span className="font-bold text-[#2a48c8]">{e.fase === 'pausa' ? 'En pausa' : 'Reloj en marcha'}</span><span className="text-3xl font-extrabold tabular-nums">{Math.ceil(e.tiempo / 1000)}</span></p>
+          <div className="rounded-2xl bg-white p-5 text-[#04303a]">
+            <p className="flex items-baseline justify-between gap-3"><span className="font-bold text-[#0e6c6b]">{e.fase === 'pausa' ? 'En pausa' : 'Reloj en marcha'}</span><span className="text-3xl font-extrabold tabular-nums">{Math.ceil(e.tiempo / 1000)}</span></p>
             <p className="mt-1 grid min-h-[5.5rem] items-center text-3xl font-extrabold leading-tight">{carta.texto}</p>
           </div>
-          <button disabled={enviando} onClick={() => ordenar({ tipo: 'acierto' })} className={`${botonBase} bg-[#15924f] py-9 text-3xl`}>Acierto</button>
-          <button disabled={enviando || e.monton.length < 2} onClick={() => ordenar({ tipo: 'pasa' })} className={`${botonBase} bg-[#2a48c8] py-6 text-2xl`}>Pasar tarjeta</button>
-          <p className="text-center text-sm text-[#c5ceff]">Si alguien dice lo que pone, pasa la tarjeta.</p>
+          <button disabled={enviando} onClick={() => ordenar({ tipo: 'acierto' })} className={`${botonBase} bg-[#3d9418] py-9 text-3xl`}>Acierto</button>
+          <button disabled={enviando || e.monton.length < 2} onClick={() => ordenar({ tipo: 'pasa' })} className={`${botonBase} bg-[#0e6c6b] py-6 text-2xl`}>Pasar tarjeta</button>
+          <p className="text-center text-sm text-[#c6e9ec]">Si alguien dice lo que pone, pasa la tarjeta.</p>
         </>
       )}
 

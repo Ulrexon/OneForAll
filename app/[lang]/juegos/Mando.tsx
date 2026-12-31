@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Controlador } from './comun/controlador';
 import { Desplegable, botonMenor, foco } from './comun/estilos';
+import { Logo } from './comun/Marca';
 import { type Estado, JUEGOS, type Orden, type OrdenDeSala } from './comun/global';
 import { codigoValido } from './comun/sala';
 import { useDespierta } from './comun/usarDespierta';
@@ -43,13 +44,14 @@ const Volumen = ({ nombre, canal, valor, ordenar }: { nombre: string; canal: 'mu
 
 const Menu = ({ e, ordenar }: { e: Estado; ordenar: (o: OrdenDeSala) => void }) => (
   <div className="grid gap-3">
+    <Logo className="h-16 w-auto justify-self-start" />
     <h1 className="py-2 text-3xl font-extrabold">¿A qué jugamos?</h1>
     {JUEGOS.map(j => {
       const { fase } = e[j.id];
       return (
-        <button key={j.id} onClick={() => ordenar({ tipo: 'ir', a: j.id })} className={`rounded-2xl bg-[#1d2a72] p-5 text-left transition-colors active:bg-[#283894] ${foco}`}>
+        <button key={j.id} onClick={() => ordenar({ tipo: 'ir', a: j.id })} className={`rounded-2xl bg-[#0b5d67] p-5 text-left transition-colors active:bg-[#12808a] ${foco}`}>
           <span className="block text-2xl font-extrabold leading-tight">{j.nombre}</span>
-          <span className="mt-1 block leading-snug text-[#c5ceff]">{j.texto}</span>
+          <span className="mt-1 block leading-snug text-[#c6e9ec]">{j.texto}</span>
           {fase !== 'previa' && <span className="mt-2 block font-bold text-[#ffd166]">{fase === 'fin' ? 'Partida terminada' : 'Partida a medias: sigue donde estaba'}</span>}
         </button>
       );
@@ -71,7 +73,7 @@ const Conectado = ({ codigo }: { codigo: string }) => {
     return (
       <div className="py-24 text-center">
         <p className="text-xl font-bold">Buscando la pantalla…</p>
-        <p className="mx-auto mt-3 max-w-sm text-[#c5ceff]">Deja abierta la página de los juegos en el ordenador que proyecta. Si no aparece en unos segundos, vuelve a escanear su código.</p>
+        <p className="mx-auto mt-3 max-w-sm text-[#c6e9ec]">Deja abierta la página de los juegos en el ordenador que proyecta. Si no aparece en unos segundos, vuelve a escanear su código.</p>
       </div>
     );
   }
@@ -88,11 +90,11 @@ const Conectado = ({ codigo }: { codigo: string }) => {
     <div className="grid gap-4">
       {e.juego && (
         <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate font-bold text-[#c5ceff]">{JUEGOS.find(j => j.id === e.juego)?.nombre}</p>
+          <p className="min-w-0 truncate font-bold text-[#c6e9ec]">{JUEGOS.find(j => j.id === e.juego)?.nombre}</p>
           <button className={`${botonMenor} shrink-0 !py-2`} onClick={() => deSala({ tipo: 'ir', a: null })}>Cambiar de juego</button>
         </div>
       )}
-      {aviso && <p role="alert" className="rounded-xl bg-[#ffd166] px-4 py-3 font-bold text-[#0a1030]">{aviso}</p>}
+      {aviso && <p role="alert" className="rounded-xl bg-[#ffd166] px-4 py-3 font-bold text-[#04303a]">{aviso}</p>}
 
       {e.juego === null && <Menu e={e} ordenar={deSala} />}
       {e.juego === 'rosco' && <MandoRosco e={e.rosco} ordenar={orden => enviar({ juego: 'rosco', orden })} {...comunes} />}
@@ -120,13 +122,13 @@ export default function Mando() {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[100] touch-manipulation overflow-y-auto overscroll-contain bg-[#0a1030] text-white">
+    <div className="fixed inset-0 z-[100] touch-manipulation overflow-y-auto overscroll-contain bg-[#04303a] text-white">
       {/* Un nombre largo sin espacios no puede ensanchar el mando */}
       <div className="mx-auto max-w-lg px-4 pb-10 pt-4 [overflow-wrap:anywhere] [&_.grid>*]:min-w-0">
         {codigo ? <Conectado key={codigo} codigo={codigo} /> : (
           <div className="py-24 text-center">
             <p className="text-xl font-bold">Falta el código</p>
-            <p className="mx-auto mt-3 max-w-sm text-[#c5ceff]">Abre la página de los juegos en el ordenador y escanea con este móvil el código que aparece.</p>
+            <p className="mx-auto mt-3 max-w-sm text-[#c6e9ec]">Abre la página de los juegos en el ordenador y escanea con este móvil el código que aparece.</p>
           </div>
         )}
       </div>

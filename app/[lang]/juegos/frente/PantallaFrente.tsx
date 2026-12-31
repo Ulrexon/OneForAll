@@ -8,12 +8,12 @@ const tamano = (texto: string) => `min(${texto.length <= 14 ? '24vh, 11vw' : tex
 const Reglas = ({ e }: { e: Estado }) => (
   <div className="w-full max-w-[84vw]">
     <h1 className="text-balance text-center text-[min(10vh,6vw)] font-extrabold leading-none [font-stretch:112%]">¿Quién lo tiene en la frente?</h1>
-    <p className="mt-[3vh] text-balance text-center text-[min(4vh,2.6vw)] text-[#c5ceff]">Uno se pone de espaldas a la pantalla y su equipo le ayuda a adivinar.{e.rondas > 1 && ' En cada ronda vuelven a salir las mismas tarjetas.'}</p>
+    <p className="mt-[3vh] text-balance text-center text-[min(4vh,2.6vw)] text-[#c6e9ec]">Uno se pone de espaldas a la pantalla y su equipo le ayuda a adivinar.{e.rondas > 1 && ' En cada ronda vuelven a salir las mismas tarjetas.'}</p>
     <ol className="mx-auto mt-[6vh] grid gap-[2vw]" style={{ gridTemplateColumns: `repeat(${e.rondas}, minmax(0, 1fr))`, maxWidth: `${28 * e.rondas}vw` }}>
       {rondasDe(e.rondas).map((r, i) => (
-        <li key={r.nombre} className="rounded-3xl bg-[#16205a] p-[2.4vw]">
+        <li key={r.nombre} className="rounded-3xl bg-[#084a55] p-[2.4vw]">
           <p className="text-[min(4.6vh,2.8vw)] font-extrabold leading-tight">{e.rondas > 1 && <span className="text-[#ff9f1c]">{i + 1}. </span>}{r.nombre}</p>
-          <p className="mt-[1.5vh] text-[min(3.2vh,2vw)] leading-snug text-[#c5ceff]">{r.regla}</p>
+          <p className="mt-[1.5vh] text-[min(3.2vh,2vw)] leading-snug text-[#c6e9ec]">{r.regla}</p>
         </li>
       ))}
     </ol>
@@ -34,11 +34,11 @@ const Espera = ({ e }: { e: Estado }) => {
             {e.cierre.motivo === 'tiempo' ? '¡Tiempo! ' : '¡Ronda completada! '}
             <span style={{ color: COLOR[e.cierre.equipo] }}>{e.equipos[e.cierre.equipo].nombre}</span>: {n === 1 ? '1 acierto' : `${n} aciertos`}
           </p>
-          {n > 0 && <p className="mx-auto mt-[1vh] line-clamp-2 max-w-[80vw] text-balance text-[min(3.2vh,2vw)] text-[#c5ceff]">{e.acertadas.map(i => TARJETAS[i].texto).join(', ')}</p>}
+          {n > 0 && <p className="mx-auto mt-[1vh] line-clamp-2 max-w-[80vw] text-balance text-[min(3.2vh,2vw)] text-[#c6e9ec]">{e.acertadas.map(i => TARJETAS[i].texto).join(', ')}</p>}
         </div>
       )}
       <div>
-        {e.rondas > 1 && <p className="text-[min(5vh,3vw)] font-bold text-[#c5ceff]">Ronda {e.ronda + 1}</p>}
+        {e.rondas > 1 && <p className="text-[min(5vh,3vw)] font-bold text-[#c6e9ec]">Ronda {e.ronda + 1}</p>}
         <p className={`font-extrabold leading-none ${nueva ? 'text-[min(14vh,8.4vw)]' : 'text-[min(9vh,5.6vw)]'}`}>{rondaDe(e).nombre}</p>
         {nueva && <p className="mt-[2vh] max-w-[80vw] text-balance text-[min(4.4vh,2.8vw)]">{rondaDe(e).regla}</p>}
       </div>
@@ -51,12 +51,12 @@ const Final = ({ e }: { e: Estado }) => (
   <div className="grid justify-items-center gap-[5vh]">
     <Ganador ganador={ganador(e)} nombres={[e.equipos[0].nombre, e.equipos[1].nombre]} />
     <table className="text-center text-[min(4.4vh,2.8vw)] font-bold tabular-nums">
-      <thead className="text-[min(3vh,2vw)] text-[#c5ceff]">
+      <thead className="text-[min(3vh,2vw)] text-[#c6e9ec]">
         <tr><th /> {rondasDe(e.rondas).map(r => <th key={r.nombre} className="px-[1.6vw] pb-[1vh] font-semibold">{r.nombre}</th>)}<th className="px-[1.6vw] pb-[1vh] font-semibold">Total</th></tr>
       </thead>
       <tbody>
         {e.equipos.map((q, i) => (
-          <tr key={i} className="border-t-2 border-[#24327f]">
+          <tr key={i} className="border-t-2 border-[#177580]">
             <th className="py-[1.2vh] pr-[2vw] text-left" style={{ color: COLOR[i] }}>{q.nombre}</th>
             {q.puntos.slice(0, e.rondas).map((p, k) => <td key={k}>{p}</td>)}
             <td className="text-[min(7vh,4.4vw)] font-extrabold leading-none">{total(q)}</td>
@@ -68,7 +68,7 @@ const Final = ({ e }: { e: Estado }) => (
 );
 
 export default function PantallaFrente({ e }: { e: Estado }) {
-  if (e.fase === 'previa') return <div className="grid h-full place-items-center"><Reglas e={e} /></div>;
+  if (e.fase === 'previa') return <div className="relative grid h-full place-items-center"><Reglas e={e} /></div>;
   const enTurno = e.fase === 'jugando' || e.fase === 'pausa';
   const ultima = enTurno ? e.acertadas[e.acertadas.length - 1] : undefined;
   const texto = TARJETAS[e.monton[0]]?.texto ?? '';
@@ -84,9 +84,9 @@ export default function PantallaFrente({ e }: { e: Estado }) {
       <div className="grid min-h-0 flex-1 place-items-center">
         {e.fase === 'espera' && <Espera e={e} />}
         {e.fase === 'fin' && <Final e={e} />}
-        {e.fase === 'pausa' && <p className="text-[9vh] font-extrabold text-[#c5ceff]">En pausa</p>}
+        {e.fase === 'pausa' && <p className="text-[9vh] font-extrabold text-[#c6e9ec]">En pausa</p>}
         {e.fase === 'jugando' && (
-          <div key={`${e.monton[0]}-${e.monton.length}`} className="juego-entra grid min-h-[46vh] w-full place-items-center rounded-[4vh] bg-white px-[3vw] text-[#0a1030]" style={{ boxShadow: `0 0 0 1.4vh ${COLOR[e.turno]}` }}>
+          <div key={`${e.monton[0]}-${e.monton.length}`} className="juego-entra grid min-h-[46vh] w-full place-items-center rounded-[4vh] bg-white px-[3vw] text-[#04303a]" style={{ boxShadow: `0 0 0 1.4vh ${COLOR[e.turno]}` }}>
             <p className="text-balance text-center font-extrabold leading-[1.04]" style={{ fontSize: tamano(texto) }}>{texto}</p>
           </div>
         )}
@@ -94,8 +94,8 @@ export default function PantallaFrente({ e }: { e: Estado }) {
       {enTurno && (
         <div className="flex h-[11vh] shrink-0 items-end justify-between gap-[2vw] text-[min(4vh,2.5vw)] font-bold">
           <p>{e.rondas > 1 && `Ronda ${e.ronda + 1}: `}{rondaDe(e).nombre}</p>
-          {ultima !== undefined && <p key={ultima} className="juego-entra min-w-0 truncate rounded-full bg-[#15924f] px-[1em] py-[0.15em]">{TARJETAS[ultima].texto}</p>}
-          <p className="shrink-0 text-[#c5ceff]">{e.monton.length === 1 ? 'Queda 1' : `Quedan ${e.monton.length}`}</p>
+          {ultima !== undefined && <p key={ultima} className="juego-entra min-w-0 truncate rounded-full bg-[#3d9418] px-[1em] py-[0.15em]">{TARJETAS[ultima].texto}</p>}
+          <p className="shrink-0 text-[#c6e9ec]">{e.monton.length === 1 ? 'Queda 1' : `Quedan ${e.monton.length}`}</p>
         </div>
       )}
     </div>

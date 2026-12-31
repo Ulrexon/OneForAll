@@ -9,16 +9,16 @@ const Opcion = ({ cual, e }: { cual: Testamento; e: Estado }) => {
   const resuelta = e.fase === 'resuelta';
   const buena = versiculoDe(e).de === cual;
   const elegida = e.respuestas[e.pos] === cual;
-  const estilo = !resuelta ? 'bg-[#1d2a72]' : buena ? 'bg-[#15924f]' : elegida ? 'bg-[#d3203a]' : 'bg-[#16205a] opacity-40';
+  const estilo = !resuelta ? 'bg-[#0b5d67]' : buena ? 'bg-[#3d9418]' : elegida ? 'bg-[#d3203a]' : 'bg-[#084a55] opacity-40';
   return <p className={`rounded-[2.4vh] px-[1vw] py-[2.6vh] text-center text-[min(5.4vh,3.3vw)] font-extrabold leading-tight ${estilo}`}>{resuelta && buena && '✓ '}{resuelta && elegida && !buena && '✗ '}{NOMBRE[cual]}</p>;
 };
 
 export default function PantallaTestamento({ e }: { e: Estado }) {
   if (e.fase === 'previa') {
     return (
-      <div className="grid h-full place-content-center gap-[4vh] px-[5vw] text-center">
+      <div className="relative grid h-full place-content-center gap-[4vh] px-[5vw] text-center">
         <h1 className="text-balance text-[min(15vh,9vw)] font-extrabold leading-none [font-stretch:112%]">¿Antiguo o Nuevo Testamento?</h1>
-        <p className="mx-auto max-w-[76vw] text-balance text-[min(4.6vh,2.8vw)] text-[#c5ceff]">Sale un versículo y el equipo al que le toca dice de qué Testamento es. Un punto por acierto.</p>
+        <p className="mx-auto max-w-[76vw] text-balance text-[min(4.6vh,2.8vw)] text-[#c6e9ec]">Sale un versículo y el equipo al que le toca dice de qué Testamento es. Un punto por acierto.</p>
         <p className="text-[min(5vh,3vw)] font-bold"><span style={{ color: COLOR[0] }}>{e.nombres[0]}</span> contra <span style={{ color: COLOR[1] }}>{e.nombres[1]}</span></p>
       </div>
     );
@@ -46,7 +46,7 @@ export default function PantallaTestamento({ e }: { e: Estado }) {
             <p className="mt-[4vh] text-[min(6vh,3.8vw)] font-bold">Empieza <span style={{ color: COLOR[turno] }}>{e.nombres[turno]}</span></p>
           </div>
         )}
-        {e.fase === 'pausa' && <p className="text-[9vh] font-extrabold text-[#c5ceff]">En pausa</p>}
+        {e.fase === 'pausa' && <p className="text-[9vh] font-extrabold text-[#c6e9ec]">En pausa</p>}
         {e.fase === 'fin' && <Ganador ganador={ganador(e)} nombres={e.nombres} />}
         {(e.fase === 'jugando' || e.fase === 'resuelta') && versiculo && (
           <div className="grid w-full justify-items-center gap-[2.5vh]">
@@ -63,7 +63,7 @@ export default function PantallaTestamento({ e }: { e: Estado }) {
       {(e.fase === 'jugando' || e.fase === 'resuelta') && versiculo && (
         <div className="grid shrink-0 grid-cols-2 gap-[2.5vw]"><Opcion cual="antiguo" e={e} /><Opcion cual="nuevo" e={e} /></div>
       )}
-      {enJuego && <p className="mt-[1.5vh] h-[5vh] shrink-0 text-center text-[min(3.6vh,2.4vw)] font-bold tabular-nums text-[#c5ceff]">{e.pos + 1} de {e.lista.length}</p>}
+      {enJuego && <p className="mt-[1.5vh] h-[5vh] shrink-0 text-center text-[min(3.6vh,2.4vw)] font-bold tabular-nums text-[#c6e9ec]">{e.pos + 1} de {e.lista.length}</p>}
     </div>
   );
 }

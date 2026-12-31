@@ -4,8 +4,8 @@ export const COLOR = ['#ff9f1c', '#45c4ff'] as const;
 
 export const foco = 'outline-none focus-visible:ring-4 focus-visible:ring-white';
 export const botonBase = `rounded-2xl font-extrabold transition-[background-color,transform] active:scale-[0.97] disabled:opacity-40 ${foco}`;
-export const botonMenor = `rounded-xl bg-[#1d2a72] px-4 py-3 text-base font-bold active:bg-[#283894] disabled:opacity-40 ${foco}`;
-export const campo = 'w-full rounded-xl border-2 border-[#3a4cb0] bg-[#0a1030] px-4 py-3 text-lg text-white outline-none focus:border-white';
+export const botonMenor = `rounded-xl bg-[#0b5d67] px-4 py-3 text-base font-bold active:bg-[#12808a] disabled:opacity-40 ${foco}`;
+export const campo = 'w-full rounded-xl border-2 border-[#3a98a0] bg-[#04303a] px-4 py-3 text-lg text-white outline-none focus:border-white';
 
 // --- Piezas del mando ---
 
@@ -21,7 +21,7 @@ export const Nombres = ({ etiqueta, valores, notas, cambiar }: { etiqueta: strin
           placeholder="Nombre"
           onChange={ev => cambiar(i === 0 ? [ev.target.value, valores[1]] : [valores[0], ev.target.value])}
         />
-        {notas && <span className="mt-1 block text-sm font-medium text-[#c5ceff]">{notas[i]}</span>}
+        {notas && <span className="mt-1 block text-sm font-medium text-[#c6e9ec]">{notas[i]}</span>}
       </label>
     ))}
   </>
@@ -41,7 +41,7 @@ export const QuienEmpieza = ({ nombres, primero, cambiar }: { nombres: [string, 
     <legend className="font-bold">Empieza</legend>
     <div className="mt-1 grid grid-cols-2 gap-2">
       {([0, 1] as const).map(i => (
-        <button key={i} aria-pressed={primero === i} onClick={() => cambiar(i)} className={`truncate rounded-xl px-3 py-3 font-bold ${foco} ${primero === i ? 'bg-white text-[#0a1030]' : 'bg-[#1d2a72]'}`}>
+        <button key={i} aria-pressed={primero === i} onClick={() => cambiar(i)} className={`truncate rounded-xl px-3 py-3 font-bold ${foco} ${primero === i ? 'bg-white text-[#04303a]' : 'bg-[#0b5d67]'}`}>
           {nombres[i]}
         </button>
       ))}
@@ -50,7 +50,7 @@ export const QuienEmpieza = ({ nombres, primero, cambiar }: { nombres: [string, 
 );
 
 export const Desplegable = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
-  <details className="rounded-2xl bg-[#16205a] p-4">
+  <details className="rounded-2xl bg-[#084a55] p-4">
     <summary className={`cursor-pointer rounded font-bold ${foco}`}>{titulo}</summary>
     <div className="mt-4 grid gap-4">{children}</div>
   </details>
@@ -84,10 +84,10 @@ export const anchoDe = (texto: string) =>
 export const MarcadorEquipo = ({ i, nombre, puntos, activo = false }: { i: 0 | 1; nombre: string; puntos: number; activo?: boolean }) => (
   <div
     className={`flex min-w-0 max-w-full items-center gap-[1.2vw] rounded-full py-[0.8vh] transition-colors duration-500 ${i === 0 ? 'justify-self-start pl-[2.4vw] pr-[1vh]' : 'flex-row-reverse justify-self-end pl-[1vh] pr-[2.4vw]'}`}
-    style={{ backgroundColor: activo ? COLOR[i] : '#16205a', color: activo ? '#0a1030' : COLOR[i] }}
+    style={{ backgroundColor: activo ? COLOR[i] : '#084a55', color: activo ? '#04303a' : COLOR[i] }}
   >
     <span className="truncate font-extrabold leading-tight" style={{ fontSize: `min(4vh, ${(23 / Math.max(anchoDe(nombre), 1)).toFixed(2)}vw)` }}>{nombre}</span>
-    <span className="grid h-[8vh] min-w-[8vh] shrink-0 place-items-center rounded-full bg-white px-[1.2vh] text-[5.4vh] font-extrabold tabular-nums leading-none text-[#0a1030]">{puntos}</span>
+    <span className="grid h-[8vh] min-w-[8vh] shrink-0 place-items-center rounded-full bg-white px-[1.2vh] text-[5.4vh] font-extrabold tabular-nums leading-none text-[#04303a]">{puntos}</span>
   </div>
 );
 
@@ -95,7 +95,7 @@ export const Cronometro = ({ segundos, total, corriendo }: { segundos: number; t
   const apuro = corriendo && segundos <= 10;
   return (
     <svg viewBox="0 0 100 100" className="h-[17vh] w-[17vh]" role="img" aria-label={`${segundos} segundos`}>
-      <circle cx={50} cy={50} r={44} fill="#111a4a" stroke="#24327f" strokeWidth={8} />
+      <circle cx={50} cy={50} r={44} fill="#063c47" stroke="#177580" strokeWidth={8} />
       <circle
         cx={50} cy={50} r={44} fill="none" stroke={apuro ? '#ff5c70' : '#fff'} strokeWidth={8} pathLength={100}
         strokeDasharray={`${Math.min(100, (segundos / total) * 100)} 100`} transform="rotate(-90 50 50)" className="transition-[stroke-dasharray] duration-1000 ease-linear"
@@ -115,7 +115,7 @@ export const Confeti = () => (
           left: `${(i * 37) % 100}%`,
           width: 8 + (i % 4) * 3,
           height: 14 + (i % 3) * 5,
-          background: ['#ff9f1c', '#45c4ff', '#ffd166', '#ffffff', '#15924f'][i % 5],
+          background: ['#ff9f1c', '#45c4ff', '#ffd166', '#ffffff', '#3d9418'][i % 5],
           animationDuration: `${4 + (i % 7) * 0.6}s`,
           animationDelay: `-${(i * 0.53) % 7}s`,
           ['--dx' as string]: `${((i * 13) % 20) - 10}vw`,

@@ -21,9 +21,9 @@ const Preparar = ({ e, ordenar }: { e: Estado; ordenar: (o: Orden) => void }) =>
       <Selector etiqueta="Tiempo para responder" valor={config.duracion} opciones={[[10, '10 segundos'], [15, '15 segundos'], [20, '20 segundos'], [30, '30 segundos'], [0, 'Sin límite']]} cambiar={duracion => cambiar({ duracion })} />
       <Selector etiqueta="Versículos" valor={config.cuantos} opciones={[10, 16, 20, 30].map(n => [n, `${n} (${n / 2} para cada equipo)`])} cambiar={cuantos => cambiar({ cuantos })} />
       <QuienEmpieza nombres={[config.nombres[0].trim() || 'Equipo 1', config.nombres[1].trim() || 'Equipo 2']} primero={config.primero} cambiar={primero => cambiar({ primero })} />
-      <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#0a1030]`}>Empezar partida</button>
+      <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#04303a]`}>Empezar partida</button>
       <Desplegable titulo={`Repasar los ${VERSICULOS.length} versículos`}>
-        <p className="text-sm text-[#c5ceff]">Salen al azar, de más fácil a más difícil. Texto de la Reina-Valera de 1909.</p>
+        <p className="text-sm text-[#c6e9ec]">Salen al azar, de más fácil a más difícil. Texto de la Reina-Valera de 1909.</p>
         <ul className="grid gap-3">
           {VERSICULOS.map(v => <li key={v.cita} className="leading-snug">{v.texto} <b>{v.cita}, {v.de}</b></li>)}
         </ul>
@@ -43,35 +43,35 @@ export default function MandoTestamento({ e, ordenar, deshacer, enviando, puedeD
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3">
         {([0, 1] as Indice[]).map(i => (
-          <div key={i} className={`flex items-center justify-between gap-2 rounded-2xl bg-[#16205a] p-3 ${e.fase !== 'fin' && turno === i ? 'ring-2 ring-inset' : ''}`} style={{ ['--tw-ring-color' as string]: COLOR[i] }}>
+          <div key={i} className={`flex items-center justify-between gap-2 rounded-2xl bg-[#084a55] p-3 ${e.fase !== 'fin' && turno === i ? 'ring-2 ring-inset' : ''}`} style={{ ['--tw-ring-color' as string]: COLOR[i] }}>
             <span className="min-w-0 truncate font-bold" style={{ color: COLOR[i] }}>{e.nombres[i]}</span>
             <span className="text-3xl font-extrabold tabular-nums">{puntos(e, i)}</span>
           </div>
         ))}
       </div>
 
-      {e.fase === 'fin' && <p className="rounded-2xl bg-white p-5 text-3xl font-extrabold text-[#0a1030]">{gana === null ? '¡Empate!' : `Equipo ganador: ${e.nombres[gana]}`}</p>}
+      {e.fase === 'fin' && <p className="rounded-2xl bg-white p-5 text-3xl font-extrabold text-[#04303a]">{gana === null ? '¡Empate!' : `Equipo ganador: ${e.nombres[gana]}`}</p>}
 
       {(abierto || e.fase === 'resuelta') && (
-        <div className="rounded-2xl bg-white p-5 text-[#0a1030]">
-          <p className="flex items-baseline justify-between gap-3 font-bold text-[#2a48c8]">
+        <div className="rounded-2xl bg-white p-5 text-[#04303a]">
+          <p className="flex items-baseline justify-between gap-3 font-bold text-[#0e6c6b]">
             <span>{e.pos + 1} de {e.lista.length}{e.fase === 'pausa' && ', en pausa'}</span>
-            {abierto && e.duracion > 0 && <span className="text-3xl font-extrabold tabular-nums text-[#0a1030]">{Math.ceil(e.tiempo / 1000)}</span>}
+            {abierto && e.duracion > 0 && <span className="text-3xl font-extrabold tabular-nums text-[#04303a]">{Math.ceil(e.tiempo / 1000)}</span>}
           </p>
           <p className="mt-1 text-lg font-semibold leading-snug">{versiculo.texto}</p>
           <p className="mt-3 text-2xl font-extrabold leading-tight">{NOMBRE[versiculo.de]}</p>
-          <p className="mt-1 text-sm text-[#4a5490]">{versiculo.cita}</p>
+          <p className="mt-1 text-sm text-[#3c626a]">{versiculo.cita}</p>
         </div>
       )}
 
-      {e.fase === 'espera' && <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-[#ff9f1c] py-10 text-2xl text-[#0a1030]`}>Mostrar el primero</button>}
+      {e.fase === 'espera' && <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-[#ff9f1c] py-10 text-2xl text-[#04303a]`}>Mostrar el primero</button>}
 
       {abierto && (
         <>
           <p className="text-center text-lg font-bold">¿Qué dice <span style={{ color: COLOR[turno] }}>{e.nombres[turno]}</span>?</p>
           <div className="grid grid-cols-2 gap-3">
             {(['antiguo', 'nuevo'] as Testamento[]).map(t => (
-              <button key={t} disabled={enviando} onClick={() => ordenar({ tipo: 'responde', valor: t })} className={`${botonBase} bg-[#2a48c8] px-2 py-9 text-2xl`}>{t === 'antiguo' ? 'Antiguo' : 'Nuevo'}</button>
+              <button key={t} disabled={enviando} onClick={() => ordenar({ tipo: 'responde', valor: t })} className={`${botonBase} bg-[#0e6c6b] px-2 py-9 text-2xl`}>{t === 'antiguo' ? 'Antiguo' : 'Nuevo'}</button>
             ))}
           </div>
         </>
@@ -80,7 +80,7 @@ export default function MandoTestamento({ e, ordenar, deshacer, enviando, puedeD
       {e.fase === 'resuelta' && (
         <>
           <p className="text-center text-lg font-bold">{e.respuestas[e.pos] === null ? 'Se acabó el tiempo' : acertada(e) ? `Acierto de ${e.nombres[turno]}` : `Fallo de ${e.nombres[turno]}`}</p>
-          <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-white py-8 text-2xl text-[#0a1030]`}>{e.pos + 1 >= e.lista.length ? 'Ver el resultado' : 'Siguiente'}</button>
+          <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-white py-8 text-2xl text-[#04303a]`}>{e.pos + 1 >= e.lista.length ? 'Ver el resultado' : 'Siguiente'}</button>
         </>
       )}
 

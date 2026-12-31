@@ -3,7 +3,7 @@ import { anchoDe } from '../comun/estilos';
 import { type EstadoLetra, type Jugador, contar, segundos } from './juego';
 import { LETRAS } from './preguntas';
 
-const RELLENO: Record<EstadoLetra, string> = { pendiente: '#2a48c8', pasada: '#0a1030', acierto: '#15924f', fallo: '#d3203a' };
+const RELLENO: Record<EstadoLetra, string> = { pendiente: '#118085', pasada: '#04303a', acierto: '#3d9418', fallo: '#d3203a' };
 
 const R = 428;
 const PUNTOS = LETRAS.map((_, i) => {
@@ -23,7 +23,7 @@ export default function Rosco({ jugador: j, color, activo, marcarLetra }: Props)
 
   return (
     <svg viewBox="0 0 1000 1000" className="h-full w-full" role="img" aria-label={`${j.nombre}: ${aciertos} aciertos, ${fallos} fallos, ${s} segundos`}>
-      <circle cx={500} cy={500} r={352} fill="#111a4a" stroke={color} strokeWidth={activo ? 10 : 6} />
+      <circle cx={500} cy={500} r={352} fill="#063c47" stroke={color} strokeWidth={activo ? 10 : 6} />
       <text x={500} y={345} textAnchor="middle" fill={color} fontSize={tamNombre} fontWeight={800}>{j.nombre}</text>
       <text x={500} y={585} textAnchor="middle" fill={apuro ? '#ff5c70' : '#fff'} fontSize={270} fontWeight={800} style={{ fontVariantNumeric: 'tabular-nums' }}>{s}</text>
       <g fontSize={74} fontWeight={800} textAnchor="middle">
@@ -41,10 +41,10 @@ export default function Rosco({ jugador: j, color, activo, marcarLetra }: Props)
               <circle
                 r={actual ? 56 : 48}
                 fill={actual ? '#fff' : RELLENO[estado]}
-                stroke={actual ? color : estado === 'pasada' ? '#8ea2ff' : 'none'}
+                stroke={actual ? color : estado === 'pasada' ? '#84dbdc' : 'none'}
                 strokeWidth={actual ? 12 : 6}
               />
-              <text y={21} textAnchor="middle" fontSize={60} fontWeight={800} fill={actual ? '#0a1030' : '#fff'}>{LETRAS[i]}</text>
+              <text y={21} textAnchor="middle" fontSize={60} fontWeight={800} fill={actual ? '#04303a' : '#fff'}>{LETRAS[i]}</text>
             </g>
           </g>
         );

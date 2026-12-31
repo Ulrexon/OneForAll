@@ -8,10 +8,10 @@ const Palabra = ({ j, grande }: { j: Jugador; grande: boolean }) => {
   const u = j.ultima;
   if (!u) return null;
   const estilo = {
-    acierto: 'bg-[#15924f] text-white',
+    acierto: 'bg-[#3d9418] text-white',
     fallo: 'bg-[#d3203a] text-white',
-    pasa: 'bg-[#2a48c8] text-white',
-    tiempo: 'bg-white text-[#0a1030]',
+    pasa: 'bg-[#0e6c6b] text-white',
+    tiempo: 'bg-white text-[#04303a]',
   }[u.resultado];
   const texto = u.resultado === 'pasa' ? 'Pasapalabra' : u.resultado === 'tiempo' ? '¡Tiempo!' : preguntaDe(j, u.letra).respuesta;
   return (
@@ -37,7 +37,7 @@ const Pie = ({ e }: { e: Estado }) => {
         <p className="text-[7vh] font-extrabold leading-tight" style={{ color: ganador === null ? '#fff' : COLOR[ganador] }}>
           {ganador === null ? '¡Empate!' : `¡Gana ${e.jugadores[ganador].nombre}!`}
         </p>
-        {motivo && <p className="text-[2.8vh] text-[#c5ceff]">{motivo}</p>}
+        {motivo && <p className="text-[2.8vh] text-[#c6e9ec]">{motivo}</p>}
       </div>
     );
   }
@@ -49,7 +49,7 @@ const Pie = ({ e }: { e: Estado }) => {
       </p>
     );
   }
-  if (e.fase === 'pausa') return <p className="text-[5vh] font-bold text-[#c5ceff]">En pausa</p>;
+  if (e.fase === 'pausa') return <p className="text-[5vh] font-bold text-[#c6e9ec]">En pausa</p>;
 
   const p = preguntaDe(j);
   return (

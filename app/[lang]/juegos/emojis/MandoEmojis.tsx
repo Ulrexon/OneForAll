@@ -19,11 +19,11 @@ const Preparar = ({ e, ordenar }: { e: Estado; ordenar: (o: Orden) => void }) =>
       <Nombres etiqueta="Equipo" valores={config.nombres} cambiar={nombres => cambiar({ nombres })} />
       <Selector etiqueta="Tiempo para cada historia" valor={config.duracion} opciones={[[20, '20 segundos'], [30, '30 segundos'], [45, '45 segundos'], [60, '60 segundos'], [0, 'Sin límite']]} cambiar={duracion => cambiar({ duracion })} />
       <Selector etiqueta="Historias" valor={config.cuantos} opciones={[10, 15, 20, 25].map(n => [n, String(n)])} cambiar={cuantos => cambiar({ cuantos })} />
-      <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#0a1030]`}>Empezar partida</button>
+      <button onClick={() => ordenar({ tipo: 'empezar', config })} className={`${botonBase} bg-[#ff9f1c] py-5 text-2xl text-[#04303a]`}>Empezar partida</button>
       <Desplegable titulo={`Repasar las ${ACERTIJOS.length} historias`}>
-        <p className="text-sm text-[#c5ceff]">Salen al azar, de más fácil a más difícil.</p>
+        <p className="text-sm text-[#c6e9ec]">Salen al azar, de más fácil a más difícil.</p>
         <ul className="grid gap-3">
-          {ACERTIJOS.map(a => <li key={a.respuesta} className="leading-snug"><span className="text-2xl">{a.emojis.join(' ')}</span><br /><b>{a.respuesta}</b> <span className="text-sm text-[#c5ceff]">({a.cita})</span></li>)}
+          {ACERTIJOS.map(a => <li key={a.respuesta} className="leading-snug"><span className="text-2xl">{a.emojis.join(' ')}</span><br /><b>{a.respuesta}</b> <span className="text-sm text-[#c6e9ec]">({a.cita})</span></li>)}
         </ul>
       </Desplegable>
     </div>
@@ -42,37 +42,37 @@ export default function MandoEmojis({ e, ordenar, deshacer, enviando, puedeDesha
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3">
         {([0, 1] as Indice[]).map(i => (
-          <div key={i} className="flex items-center justify-between gap-2 rounded-2xl bg-[#16205a] p-3">
+          <div key={i} className="flex items-center justify-between gap-2 rounded-2xl bg-[#084a55] p-3">
             <span className="min-w-0 truncate font-bold" style={{ color: COLOR[i] }}>{e.nombres[i]}</span>
             <span className="text-3xl font-extrabold tabular-nums">{puntos(e, i)}</span>
           </div>
         ))}
       </div>
 
-      {e.fase === 'fin' && <p className="rounded-2xl bg-white p-5 text-3xl font-extrabold text-[#0a1030]">{gana === null ? '¡Empate!' : `Equipo ganador: ${e.nombres[gana]}`}</p>}
+      {e.fase === 'fin' && <p className="rounded-2xl bg-white p-5 text-3xl font-extrabold text-[#04303a]">{gana === null ? '¡Empate!' : `Equipo ganador: ${e.nombres[gana]}`}</p>}
 
       {(abierto || e.fase === 'resuelta') && (
-        <div className="rounded-2xl bg-white p-5 text-[#0a1030]">
-          <p className="flex items-baseline justify-between gap-3 font-bold text-[#2a48c8]">
+        <div className="rounded-2xl bg-white p-5 text-[#04303a]">
+          <p className="flex items-baseline justify-between gap-3 font-bold text-[#0e6c6b]">
             <span>{e.pos + 1} de {e.lista.length}{e.fase === 'pausa' && ', en pausa'}</span>
-            {abierto && e.duracion > 0 && <span className="text-3xl font-extrabold tabular-nums text-[#0a1030]">{Math.ceil(e.tiempo / 1000)}</span>}
+            {abierto && e.duracion > 0 && <span className="text-3xl font-extrabold tabular-nums text-[#04303a]">{Math.ceil(e.tiempo / 1000)}</span>}
           </p>
           <p className="mt-2 text-4xl leading-tight">{acertijo.emojis.join(' ')}</p>
           <p className="mt-3 text-3xl font-extrabold leading-tight">{acertijo.respuesta}</p>
-          <p className="mt-1 text-sm text-[#4a5490]">{acertijo.cita}</p>
+          <p className="mt-1 text-sm text-[#3c626a]">{acertijo.cita}</p>
           <p className="mt-2 leading-snug"><b>Pista:</b> {acertijo.pista}</p>
         </div>
       )}
 
-      {e.fase === 'espera' && <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-[#ff9f1c] py-10 text-2xl text-[#0a1030]`}>Mostrar la primera</button>}
-      {e.fase === 'resuelta' && <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-white py-8 text-2xl text-[#0a1030]`}>{ultima ? 'Ver el resultado' : 'Siguiente'}</button>}
+      {e.fase === 'espera' && <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-[#ff9f1c] py-10 text-2xl text-[#04303a]`}>Mostrar la primera</button>}
+      {e.fase === 'resuelta' && <button disabled={enviando} onClick={() => ordenar({ tipo: 'siguiente' })} className={`${botonBase} bg-white py-8 text-2xl text-[#04303a]`}>{ultima ? 'Ver el resultado' : 'Siguiente'}</button>}
 
       {(abierto || e.fase === 'resuelta') && (
         <>
-          {e.fase === 'resuelta' && <p className="text-center text-sm text-[#c5ceff]">Si te has equivocado, cambia aquí de quién es el punto.</p>}
+          {e.fase === 'resuelta' && <p className="text-center text-sm text-[#c6e9ec]">Si te has equivocado, cambia aquí de quién es el punto.</p>}
           <div className="grid grid-cols-2 gap-3">
             {([0, 1] as Indice[]).map(i => (
-              <button key={i} disabled={enviando || dado === i} onClick={() => ordenar({ tipo: 'punto', equipo: i })} className={`${botonBase} px-2 text-[#0a1030] ${abierto ? 'py-5 text-2xl' : 'py-2 text-lg'}`} style={{ backgroundColor: COLOR[i] }}>
+              <button key={i} disabled={enviando || dado === i} onClick={() => ordenar({ tipo: 'punto', equipo: i })} className={`${botonBase} px-2 text-[#04303a] ${abierto ? 'py-5 text-2xl' : 'py-2 text-lg'}`} style={{ backgroundColor: COLOR[i] }}>
                 <span className="block text-sm font-bold">Punto para</span>
                 <span className="block text-balance break-words leading-tight">{e.nombres[i]}</span>
               </button>

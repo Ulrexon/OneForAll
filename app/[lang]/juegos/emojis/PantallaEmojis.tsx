@@ -1,5 +1,6 @@
 import React from 'react';
 import { COLOR, Confeti, Cronometro, Ganador, MarcadorEquipo } from '../comun/estilos';
+import FilaEmojis from './FilaEmojis';
 import { type Estado, acertijoDe, ganador, puntos } from './juego';
 
 export default function PantallaEmojis({ e }: { e: Estado }) {
@@ -10,7 +11,7 @@ export default function PantallaEmojis({ e }: { e: Estado }) {
   if (e.fase === 'previa') {
     return (
       <div className="grid h-full place-content-center gap-[4vh] text-center">
-        <p className="text-[min(18vh,12vw)] leading-none" aria-hidden="true">🌊🚶‍♂️😱</p>
+        <div className="flex justify-center" aria-hidden="true"><FilaEmojis emojis={['🌊', '🚶‍♂️', '😱']} alto={18} ancho={50} /></div>
         <h1 className="text-[min(13vh,8vw)] font-extrabold leading-none [font-stretch:112%]">Emojis bíblicos</h1>
         <p className="mx-auto max-w-[76vw] text-balance text-[min(4.6vh,2.8vw)] text-[#c5ceff]">¿Qué historia de la Biblia cuentan los emojis? El punto es para el primer equipo que la diga.</p>
         <p className="text-[min(5vh,3vw)] font-bold"><span style={{ color: COLOR[0] }}>{e.nombres[0]}</span> contra <span style={{ color: COLOR[1] }}>{e.nombres[1]}</span></p>
@@ -32,10 +33,8 @@ export default function PantallaEmojis({ e }: { e: Estado }) {
         {e.fase === 'pausa' && <p className="text-[9vh] font-extrabold text-[#c5ceff]">En pausa</p>}
         {e.fase === 'fin' && <Ganador ganador={ganador(e)} nombres={e.nombres} />}
         {(e.fase === 'jugando' || e.fase === 'resuelta') && acertijo && (
-          <div className="grid w-full justify-items-center gap-[4vh]">
-            <p key={e.pos} className="flex justify-center gap-[1.4vw] leading-none transition-[font-size] duration-500" style={{ fontSize: `min(${e.fase === 'resuelta' ? 17 : 27}vh, ${76 / Math.max(acertijo.emojis.length, 4)}vw)` }}>
-              {acertijo.emojis.map((x, i) => <span key={i} className="juego-brota" style={{ animationDelay: `${i * 220}ms` }}>{x}</span>)}
-            </p>
+          <div className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center gap-[4vh]">
+            <FilaEmojis key={e.pos} emojis={acertijo.emojis} alto={e.fase === 'resuelta' ? 17 : 27} ancho={84} brotan />
             {e.fase === 'jugando' && <p className="grid h-[9vh] place-items-center text-[min(5vh,3.2vw)] font-semibold text-[#ffd166]">{e.pista && <span className="juego-entra">Pista: {acertijo.pista}</span>}</p>}
             {e.fase === 'resuelta' && (
               <div className="juego-entra text-center">

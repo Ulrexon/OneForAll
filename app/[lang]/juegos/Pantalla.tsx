@@ -8,6 +8,7 @@ import { ESTILOS_PANTALLA } from './comun/estilos';
 import { JUEGOS, type Juego, faseDe } from './comun/global';
 import { ordenDeTecla } from './comun/teclas';
 import { useDespierta } from './comun/usarDespierta';
+import FilaEmojis from './emojis/FilaEmojis';
 import PantallaEmojis from './emojis/PantallaEmojis';
 import PantallaFrente from './frente/PantallaFrente';
 import PantallaRosco from './rosco/PantallaRosco';
@@ -40,7 +41,7 @@ const DIBUJO: Record<Juego, React.ReactNode> = {
       <g transform="rotate(-5 100 56)"><rect x={34} y={32} width={132} height={48} rx={10} fill="#fff" /><text x={100} y={67} textAnchor="middle" fontSize={32} fontWeight={800} fill="#0a1030">JONÁS</text></g>
     </svg>
   ),
-  emojis: <span className="flex text-[min(10vh,4.4vw)] leading-none"><span>🐘</span><span>🚢</span><span>🌈</span></span>,
+  emojis: <FilaEmojis emojis={['🐘', '🚢', '🌈']} alto={10} ancho={13.5} />,
   testamento: (
     <svg viewBox="0 0 200 200" className="max-h-full w-full">
       <path d="M100 52C78 36 46 34 14 42v116c32-8 64-6 86 10z" fill="#ff9f1c" />
